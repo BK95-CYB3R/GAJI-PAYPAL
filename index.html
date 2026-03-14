@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clone Resi PayPal</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.cdnfonts.com/css/sf-pro-display-all" rel="stylesheet">
+    
+    <style>
+        :root { 
+            --bg-color: #f2f2f7; 
+            --sf-font: 'SF Pro Text', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            -webkit-font-smoothing: antialiased; 
+        }
+
+        body { 
+            font-family: var(--sf-font); 
+            background-color: var(--bg-color); 
+            padding: 30px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            gap: 25px; 
+        }
+
+        /* --- WIDGET PAYPAL (PIXEL PERFECT) --- */
+        #paypal-receipt {
+            background: #ffffff;
+            width: 380px;
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+
+        .left-side {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .pp-logo {
+            width: 36px;
+            height: auto;
+            margin-top: 2px;
+            object-fit: contain;
+        }
+
+        .text-block-left {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .title-text {
+            font-size: 17.5px;
+            font-weight: 600;
+            color: #111111;
+            line-height: 1.25;
+            letter-spacing: -0.3px;
+            max-width: 170px;
+            word-wrap: break-word;
+        }
+
+        .date-text {
+            font-size: 14.5px;
+            color: #7a7a7a;
+            margin-top: 5px;
+            font-weight: 400;
+        }
+
+        .right-side {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            text-align: right;
+        }
+
+        .amount-text {
+            font-size: 18px;
+            font-weight: 500;
+            color: #111111;
+            letter-spacing: -0.3px;
+            line-height: 1.25;
+        }
+
+        .status-text {
+            font-size: 14.5px;
+            font-weight: 500;
+            color: #358E30;
+            margin-top: 5px;
+        }
+
+        /* --- PANEL KONTROL --- */
+        .admin-panel { 
+            background: #1c1c1e; color: white; padding: 18px; 
+            border-radius: 12px; width: 380px; font-size: 12px; 
+        }
+        .field { margin-bottom: 12px; }
+        .field label { display: block; font-size: 10px; color: #aaa; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+        
+        .admin-panel input { 
+            width: 100%; padding: 10px; border-radius: 6px; border: none; 
+            background: #2c2c2e; color: white; font-size: 13px; font-family: var(--sf-font);
+        }
+
+        /* Styling khusus untuk input nominal ganda */
+        .split-input {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .split-input input {
+            margin: 0;
+        }
+        .split-input .comma {
+            font-size: 18px;
+            font-weight: bold;
+            color: #aaa;
+        }
+        #in-amount-main {
+            flex: 2;
+        }
+        #in-amount-decimal {
+            flex: 1;
+            text-align: center;
+        }
+        
+        /* Tambahan styling agar user tahu format input email */
+        .input-group-email {
+            display: flex;
+            align-items: center;
+            background: #2c2c2e;
+            border-radius: 6px;
+            padding: 0 10px;
+        }
+        .input-group-email span {
+            color: #888;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        .input-group-email input {
+            background: transparent;
+            padding: 10px 5px;
+            border-radius: 0;
+        }
+
+        .btn-ss { 
+            width: 100%; padding: 12px; border: none; border-radius: 8px; 
+            cursor: pointer; font-weight: 700; font-size: 12px; color: white; 
+            background: #007aff; margin-top: 5px; transition: 0.2s;
+        }
+        .btn-ss:active { transform: scale(0.97); opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+    <div id="paypal-receipt">
+        <div class="left-side">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" class="pp-logo" alt="PayPal">
+            
+            <div class="text-block-left">
+                <div class="title-text" id="disp-email"></div> <div class="date-text" id="disp-date"></div> 
+            </div>
+        </div>
+        
+        <div class="right-side">
+            <div class="amount-text">US$<span id="disp-amount">91,53</span></div>
+            <div class="status-text" id="disp-status">Sudah Dibayar</div>
+        </div>
+    </div>
+
+    <div class="admin-panel">
+        <div class="field">
+            <label>NAMA EMAIL (Tanpa @gmail.com)</label>
+            <div class="input-group-email">
+                <input type="text" id="in-email" value="emailasal" placeholder="nama.email">
+                <span>@gmail.com</span>
+            </div>
+        </div>
+        <div class="field">
+            <label>TANGGAL TRANSAKSI (Tahun Otomatis)</label>
+            <input type="text" id="in-date" value="21 Nov" placeholder="Contoh: 21 Nov">
+        </div>
+        
+        <div class="field">
+            <label>NOMINAL TRANSAKSI (Utama , Desimal)</label>
+            <div class="split-input">
+                <input type="text" id="in-amount-main" value="91" placeholder="Ribuan">
+                <span class="comma">,</span>
+                <input type="text" id="in-amount-decimal" value="53" placeholder="Sen" maxlength="2">
+            </div>
+        </div>
+
+        <div class="field">
+            <label>STATUS</label>
+            <input type="text" id="in-status" value="Sudah Dibayar">
+        </div>
+
+        <button class="btn-ss" onclick="takeSS()">SAVE GAMBAR HD</button>
+    </div>
+
+    <script>
+        // Deklarasi Elemen
+        const inEmail = document.getElementById('in-email');
+        const inDate = document.getElementById('in-date');
+        const inAmountMain = document.getElementById('in-amount-main');
+        const inAmountDecimal = document.getElementById('in-amount-decimal');
+        const inStatus = document.getElementById('in-status');
+
+        const dispEmail = document.getElementById('disp-email');
+        const dispDate = document.getElementById('disp-date');
+        const dispAmount = document.getElementById('disp-amount');
+        const dispStatus = document.getElementById('disp-status');
+
+        // Mengambil Tahun Berjalan Otomatis
+        const currentYear = new Date().getFullYear();
+
+        // Fungsi Sinkronisasi Real-Time UI
+        function updateUI() {
+            // Gabungkan teks "PayPal (" dengan input email dan akhiran "@gmail.com)"
+            dispEmail.innerText = "PayPal (" + inEmail.value.trim() + "@gmail.com)";
+            
+            // Gabungkan Tanggal/Bulan input dengan Tahun Otomatis
+            dispDate.innerText = inDate.value.trim() + " " + currentYear;
+            
+            // Gabungkan nilai utama dan desimal
+            let mainVal = inAmountMain.value || '0';
+            let decVal = inAmountDecimal.value;
+            
+            if (decVal.trim() !== '') {
+                dispAmount.innerText = mainVal + ',' + decVal;
+            } else {
+                dispAmount.innerText = mainVal;
+            }
+            
+            dispStatus.innerText = inStatus.value;
+        }
+
+        // Format Angka Otomatis untuk Kolom Utama (Hanya Angka & Titik Ribuan)
+        inAmountMain.addEventListener('input', function() {
+            let val = this.value.replace(/[^0-9]/g, ''); // Hapus selain angka
+            this.value = val.replace(/\B(?=(\d{3})+(?!\d))/g, "."); // Tambah titik
+            updateUI();
+        });
+
+        // Format untuk Kolom Desimal (Hanya Angka)
+        inAmountDecimal.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9]/g, ''); // Hapus selain angka
+            updateUI();
+        });
+
+        // Event Listener untuk elemen lainnya
+        [inEmail, inDate, inStatus].forEach(el => el.addEventListener('input', updateUI));
+
+        // Panggil updateUI sekali saat halaman dimuat agar teks langsung menyesuaikan
+        updateUI();
+
+        // Fungsi Screenshot
+        function takeSS() {
+            const element = document.getElementById('paypal-receipt');
+            html2canvas(element, {
+                backgroundColor: "#ffffff",
+                scale: 4, 
+                useCORS: true 
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'Receipt_PayPal.png';
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            });
+        }
+    </script>
+</body>
+</html>
